@@ -64,17 +64,26 @@ const prefersReducedMotion = () =>
 /* ─── FAQ accordion ────────────────────────────── */
 (function initFAQ() {
   const items = $$('.faq-item');
+  if (!items.length) return;
 
+  // Sync aria-expanded with the open class already set in HTML
   items.forEach(item => {
     const q = item.querySelector('.faq-q');
-    q?.addEventListener('click', () => {
+    if (!q) return;
+    const startsOpen = item.classList.contains('open');
+    q.setAttribute('aria-expanded', startsOpen ? 'true' : 'false');
+
+    q.addEventListener('click', () => {
       const isOpen = item.classList.contains('open');
-      // Close all
+
+      // Close all items
       items.forEach(i => {
         i.classList.remove('open');
-        i.querySelector('.faq-q')?.setAttribute('aria-expanded', 'false');
+        const btn = i.querySelector('.faq-q');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       });
-      // Toggle clicked
+
+      // Open the clicked one if it was closed
       if (!isOpen) {
         item.classList.add('open');
         q.setAttribute('aria-expanded', 'true');
@@ -224,7 +233,8 @@ $('.back-to-top')?.addEventListener('click', () => {
     const btn   = form.querySelector('[type="submit"]');
     if (!input?.value.trim()) return;
 
-    btn.textContent = 'You're In! 🍦';
+    // Fixed: apostrophe inside single quotes caused a JS syntax error
+    btn.textContent = `You're In! \u{1F366}`;
     btn.disabled    = true;
     input.value     = '';
 
