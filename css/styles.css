@@ -945,50 +945,78 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   line-height: 1.65;
 }
 
-/* ─── STATS ───────────────────────────────────── */
+/* ─── STATS ──────────────────────────────────── */
 .stats {
   padding-block: var(--space-12);
   background: var(--clr-bg-3);
   border-top: 1px solid var(--clr-border);
   border-bottom: 1px solid var(--clr-border);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle top gold glow accent */
+.stats::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 320px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--clr-gold), transparent);
 }
 
 .stats-grid {
   display: grid;
+  /* Always exactly 4 equal columns — dividers are CSS-only */
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-4);
   text-align: center;
 }
 
 .stat-item {
-  /* Extra vertical padding so numbers don't crowd the separator lines */
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* CSS-only vertical dividers — no DOM nodes needed */
+.stat-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 20%; bottom: 20%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--clr-border-2) 30%,
+    var(--clr-border-2) 70%,
+    transparent
+  );
 }
 
 .stat-num {
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
   font-weight: 900;
   color: var(--clr-gold);
   line-height: 1;
   display: block;
+  text-shadow: 0 0 40px rgba(245, 200, 66, 0.35);
 }
 
 .stat-label {
-  font-size: 0.82rem;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--clr-text-muted);
   margin-top: 8px;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
 }
 
-.stat-sep {
-  width: 1px;
-  background: var(--clr-border);
-  align-self: stretch;
-  /* Ensure sep doesn't stretch beyond stat padding area */
-  margin-block: var(--space-3);
-}
+/* stat-sep is removed from HTML; rule kept for safety */
+.stat-sep { display: none; }
+
 
 /* ─── TESTIMONIALS ────────────────────────────── */
 .testimonials {
@@ -1454,9 +1482,9 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
   .why-image img { height: 380px; }
 
-  /* Stats: 2-col on tablet */
+  /* Stats: 2-col on tablet — hide right-divider on every 2nd item */
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .stat-sep { display: none; }
+  .stat-item:nth-child(2)::after { display: none; }
 
   /* Footer: 2-col on tablet */
   .footer-top { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
@@ -1492,6 +1520,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 
   /* Stats: 2-col still fine */
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-item:nth-child(2)::after { display: none; }
 
   /* Testimonials: stack */
   .testimonials-grid { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
@@ -1525,9 +1554,10 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   .hero-actions { flex-direction: column; align-items: flex-start; }
   .hero-actions .btn { width: 100%; justify-content: center; }
 
-  /* Stats */
-  .stats-grid { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-  .stat-item { padding: var(--space-3) var(--space-2); }
+  /* Stats: tight 2-col on mobile */
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .stat-item { padding: var(--space-4) var(--space-2); }
+  .stat-item:nth-child(2)::after { display: none; }
 
   /* About stats */
   .about-stat-num { font-size: 1.5rem; }
