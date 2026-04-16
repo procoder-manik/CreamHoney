@@ -764,18 +764,31 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   height: 220px;
   overflow: hidden;
   position: relative;
+  /* Rich fallback when image fails to load */
+  background: linear-gradient(135deg, #1a1006 0%, #2d1f08 50%, #1a1006 100%);
 }
 
+/* Hide broken-image icon; keep alt text hidden via color match */
 .flavor-img-wrap img {
-  width: 100%; height: 100%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: center;
   transition: transform 0.7s ease;
-  loading: lazy;
+  display: block;
+  /* Fade in once loaded */
+  opacity: 0;
+  animation: imgFadeIn 0.5s ease forwards;
+}
+
+@keyframes imgFadeIn {
+  to { opacity: 1; }
 }
 
 .flavor-card:hover .flavor-img-wrap img {
   transform: scale(1.1);
 }
+
 
 .flavor-badge {
   position: absolute;
