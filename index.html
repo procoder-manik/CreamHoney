@@ -132,14 +132,13 @@
     ══════════════════════════════════════════════ -->
     <section class="hero" id="home" aria-labelledby="hero-headline">
 
-      <!-- Background image -->
+      <!-- Frame sequence background (80-frame cinematic animation) -->
       <div class="hero-bg" aria-hidden="true">
-        <img
-          src="https://images.unsplash.com/photo-1488900128323-21503983a07e?w=1920&q=80&auto=format&fit=crop"
-          alt=""
-          loading="eager"
-          fetchpriority="high"
-        />
+        <canvas id="hero-canvas"></canvas>
+        <div class="hero-loader" id="hero-loader" aria-hidden="true"></div>
+        <noscript>
+          <img src="hero/A_smooth,_cinematic_202604160913_000.jpg" alt="" />
+        </noscript>
       </div>
 
       <div class="hero-glow" aria-hidden="true"></div>

@@ -163,39 +163,148 @@ const prefersReducedMotion = () =>
   counters.forEach(c => io.observe(c));
 })();
 
-/* ─── GSAP: Hero parallax + scene entrance ──────── */
+/* ─── Hero frame sequencer ──────────────────────── */
+(function initHeroSequence() {
+  const canvas  = document.getElementById('hero-canvas');
+  const loader  = document.getElementById('hero-loader');
+  if (!canvas) return;
+
+  const ctx     = canvas.getContext('2d');
+  const TOTAL   = 80;
+  const FPS     = 24;
+  const MS_PER  = 1000 / FPS;
+
+  /* Build all 80 filenames */
+  const frames  = Array.from({ length: TOTAL }, (_, i) => {
+    const n = String(i).padStart(3, '0');
+    return `hero/A_smooth,_cinematic_202604160913_${n}.jpg`;
+  });
+
+  const images  = [];
+  let   loaded  = 0;
+  let   ready   = false;
+
+  /* ── Resize canvas to cover its container ───────── */
+  function resizeCanvas() {
+    canvas.width  = canvas.offsetWidth  * (window.devicePixelRatio || 1);
+    canvas.height = canvas.offsetHeight * (window.devicePixelRatio || 1);
+  }
+
+  /* ── Cover-fit drawImage (like object-fit: cover) ─ */
+  function drawFrame(img) {
+    if (!img || !img.naturalWidth) return;
+    const cw = canvas.width, ch = canvas.height;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const scale = Math.max(cw / iw, ch / ih);
+    const dw = iw * scale, dh = ih * scale;
+    const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  /* ── Reduced-motion: show frame 0 as a still ────── */
+  if (prefersReducedMotion()) {
+    const still = new Image();
+    still.onload = () => {
+      resizeCanvas();
+      drawFrame(still);
+      if (loader) { loader.style.width = '100%'; loader.classList.add('done'); }
+    };
+    still.src = frames[0];
+    const ro = new ResizeObserver(() => { resizeCanvas(); drawFrame(still); });
+    ro.observe(canvas);
+    return;
+  }
+
+  /* ── Preload all frames in parallel ─────────────── */
+  frames.forEach((src, i) => {
+    const img = new Image();
+    images[i] = img;
+    img.onload = () => {
+      loaded++;
+      const pct = (loaded / TOTAL) * 100;
+      if (loader) loader.style.width = pct + '%';
+      /* Draw first frame as soon as it lands — no blank hero */
+      if (i === 0) { resizeCanvas(); drawFrame(img); }
+      if (loaded === TOTAL) startAnimation();
+    };
+    img.onerror = () => { loaded++; }; /* skip broken frames gracefully */
+    img.src = src;
+  });
+
+  /* ── rAF animation loop at 24 fps ───────────────── */
+  let frameIdx  = 0;
+  let lastTime  = null;
+  let accumulator = 0;
+  let rafId     = null;
+
+  function startAnimation() {
+    ready = true;
+    if (loader) {
+      loader.style.width = '100%';
+      /* Short delay so the bar reaches 100% visually before fading */
+      setTimeout(() => loader.classList.add('done'), 300);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function tick(timestamp) {
+    if (!ready) return;
+    if (lastTime === null) lastTime = timestamp;
+
+    const delta = timestamp - lastTime;
+    lastTime    = timestamp;
+    accumulator += delta;
+
+    /* Advance frames as many times as needed to catch up */
+    while (accumulator >= MS_PER) {
+      frameIdx    = (frameIdx + 1) % TOTAL;
+      accumulator -= MS_PER;
+    }
+
+    drawFrame(images[frameIdx]);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  /* ── Keep canvas sharp on resize ────────────────── */
+  const ro = new ResizeObserver(() => {
+    resizeCanvas();
+    if (images[frameIdx]?.complete) drawFrame(images[frameIdx]);
+  });
+  ro.observe(canvas);
+
+  /* ── Pause animation when tab is hidden ─────────── */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+      lastTime = null;
+    } else if (ready) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+})();
+
+
+/* ─── GSAP: Hero text entrance ──────────────────── */
 (function initGSAP() {
   if (typeof gsap === 'undefined') return;
   if (prefersReducedMotion()) return;
 
-  // Register ScrollTrigger if available
   if (typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
   }
 
-  // Hero entrance sequence
+  /* Hero entrance sequence — text layers animate in over the frame sequence */
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-  tl.from('.hero-badge',    { y: 24, opacity: 0, duration: 0.7, delay: 0.2 })
+  tl.from('.hero-badge',    { y: 24, opacity: 0, duration: 0.7, delay: 0.5 })
     .from('.hero-headline', { y: 40, opacity: 0, duration: 0.85, stagger: 0.1 }, '-=0.4')
     .from('.hero-sub',      { y: 24, opacity: 0, duration: 0.7 }, '-=0.6')
     .from('.hero-actions',  { y: 24, opacity: 0, duration: 0.6 }, '-=0.5')
     .from('.hero-trust',    { y: 16, opacity: 0, duration: 0.5 }, '-=0.4');
-
-  // Hero background parallax
-  if (typeof ScrollTrigger !== 'undefined') {
-    gsap.to('.hero-bg img', {
-      yPercent: 25,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '.hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-      }
-    });
-  }
 })();
+
+
 
 /* ─── Smooth scroll for hash links ─────────────── */
 (function initSmoothScroll() {
