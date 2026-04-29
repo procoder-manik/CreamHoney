@@ -1,6 +1,6 @@
 # 🍦 CreamHoney — Artisan Ice Cream Landing Page
 
-A premium, cinematic landing page for **CreamHoney**, a luxury artisan ice cream brand. Built as a fully static site with rich animations, scroll-driven reveals, and an 80-frame canvas-based hero background sequence.
+A premium, cinematic landing page for **CreamHoney**, a luxury artisan ice cream brand. Built as a fully static site with rich animations, scroll-driven reveals, and an 80-frame canvas-based hero background sequence.Visit Now ➡️ https://procoder-manik.github.io/CreamHoney/
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)
