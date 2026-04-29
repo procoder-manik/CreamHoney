@@ -376,9 +376,11 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   min-height: 100vh;
   display: flex;
   align-items: center;
+  justify-content: center;
   overflow: hidden;
   /* navbar (~68px) + marquee bar (~36px) + 8px buffer */
   padding-top: 112px;
+  text-align: center;
 }
 
 .hero-bg {
@@ -402,7 +404,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to right, rgba(10,8,6,0.92) 40%, transparent 100%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,8,6,0.88) 0%, rgba(10,8,6,0.65) 60%, rgba(10,8,6,0.45) 100%),
     var(--grad-hero);
   pointer-events: none;
 }
@@ -438,8 +440,12 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .hero-content {
   position: relative;
   z-index: 2;
-  max-width: 640px;
+  max-width: 720px;
+  margin-inline: auto;
   padding-block: var(--space-16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .hero-badge {
@@ -492,12 +498,14 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   color: var(--clr-cream-dim);
   line-height: 1.78;
   margin-bottom: var(--space-5);
-  max-width: 480px;
+  max-width: 540px;
+  margin-inline: auto;
 }
 
 .hero-actions {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   flex-wrap: wrap;
 }
@@ -505,11 +513,13 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .hero-trust {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-5);
   padding-top: var(--space-4);
   border-top: 1px solid var(--clr-border);
+  width: 100%;
 }
 
 .trust-item {
@@ -524,26 +534,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .trust-item i { color: var(--clr-gold); font-size: 0.9rem; }
 .trust-sep { width: 1px; height: 24px; background: var(--clr-border); flex-shrink: 0; }
 
-.hero-image-side {
-  position: absolute;
-  right: -40px; top: 50%;
-  transform: translateY(-50%);
-  width: 500px;
-  z-index: 2;
-  pointer-events: none;
-  animation: float 5s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(-50%) translateY(0px); }
-  50% { transform: translateY(-50%) translateY(-20px); }
-}
-
-.hero-image-side img {
-  width: 100%;
-  filter: drop-shadow(0 30px 60px rgba(245, 180, 50, 0.3));
-  border-radius: var(--radius-xl);
-}
+/* hero-image-side removed — centered layout */
 
 /* ─── FEATURES / CRAFTSMANSHIP ────────────────── */
 .features {
@@ -768,7 +759,6 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   transition: all var(--tr-base);
   cursor: pointer;
   position: relative;
-  group: true;
 }
 
 .flavor-card:hover {
@@ -1506,7 +1496,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   /* Footer: 2-col on tablet */
   .footer-top { grid-template-columns: 1fr 1fr; gap: var(--space-6); }
 
-  .hero-image-side { display: none; }
+
 }
 
 @media (max-width: 768px) {
@@ -1568,7 +1558,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
   /* Hero */
   .hero-headline { font-size: clamp(2.2rem, 9vw, 3rem); }
   .hero-sub { font-size: 0.95rem; }
-  .hero-actions { flex-direction: column; align-items: flex-start; }
+  .hero-actions { flex-direction: column; align-items: center; }
   .hero-actions .btn { width: 100%; justify-content: center; }
 
   /* Stats: tight 2-col on mobile */
